@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Advanced Age Calculator</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            text-align: center;
+            padding: 50px 15px;
+            color: white;
+        }
+
+        .container {
+            background: white;
+            color: black;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 380px;
+            margin: auto;
+            box-shadow: 0 0 20px black;
+        }
+
+        h1 {
+            color: #243b55;
+        }
+
+        p {
+            font-weight: bold;
+        }
+
+        input {
+            padding: 12px;
+            width: 95%;
+            margin: 10px;
+            border: 1px solid gray;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        button {
+            background: #243b55;
+            color: white;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #141e30;
+        }
+
+        #result {
+            margin-top: 25px;
+            font-size: 19px;
+            font-weight: bold;
+            color: green;
+            line-height: 1.8;
+        }
+
+        .error {
+            color: red !important;
+        }
+
+        .note {
+            font-size: 12px;
+            color: gray;
+            font-weight: normal;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Age Calculator</h1>
+
+        <p>Today's Date</p>
+
+        <input
+            type="text"
+            id="today"
+            placeholder="DD MM YYYY"
+            maxlength="10"
+        >
+
+        <p>Date of Birth</p>
+
+        <input
+            type="text"
+            id="dob"
+            placeholder="DD MM YYYY"
+            maxlength="10"
+        >
+
+        <p class="note">
+            Format: DD MM YYYY / DD/MM/YYYY / DD-MM-YYYY
+        </p>
+
+        <br>
+
+        <button onclick="calculateAge()">
+            Calculate Age
+        </button>
+
+        <div id="result"></div>
+
+    </div>
+
+
+<script>
+
+// AUTOMATIC TODAY'S DATE
+
+function setTodayDate() {
+
+    let now = new Date();
+
+    let today =
+        String(now.getDate()).padStart(2, '0') + "/" +
+        String(now.getMonth() + 1).padStart(2, '0') + "/" +
+        now.getFullYear();
+
+    document.getElementById("today").value = today;
+
+}
+
+setTodayDate();
+
+
+// CHECK LEAP YEAR
+
+function isLeapYear(year) {
+
+    return (year % 400 === 0) ||
+           (year % 4 === 0 && year % 100 !== 0);
+
+}
+
+
+// GET DAYS IN A MONTH
+
+function getDaysInMonth(month, year) {
+
+    let days = [
+        31, 28, 31, 30, 31, 30,
+        31, 31, 30, 31, 30, 31
+    ];
+
+    if (month === 2 && isLeapYear(year)) {
+        return 29;
+    }
+
+    return days[month - 1];
+
+}
+
+
+// CONVERT DATE
+
+function convertDate(value) {
+
+    // Remove spaces, slashes and hyphens
+
+    let clean = value.replace(/[\s\/-]/g, "");
+
+    // Check for exactly 8 digits
+
+    if (!/^\d{8}$/.test(clean)) {
+        return null;
+    }
+
+    // Extract day, month and year
+
+    let day = Number(clean.substring(0, 2));
+
+    let month = Number(clean.substring(2, 4));
+
+    let year = Number(clean.substring(4, 8));
+
+
+    // Validate year
+
+    if (year < 1 || year > 9999) {
+        return null;
+    }
+
+
+    // Validate month
+
+    if (month < 1 || month > 12) {
+        return null;
+    }
+
+
+    // Validate day
+
+    let maxDays = getDaysInMonth(month, year);
+
+    if (day < 1 || day > maxDays) {
+        return null;
+    }
+
+
+    return {
+        day: day,
+        month: month,
+        year: year
+    };
+
+}
+
+
+// COMPARE DATES
+
+function dateNumber(date) {
+
+    return date.year * 10000 +
+           date.month * 100 +
+           date.day;
+
+}
+
+
+// CALCULATE AGE
+
+function calculateAge() {
+
+    let today = convertDate(
+        document.getElementById("today").value.trim()
+    );
+
+    let dob = convertDate(
+        document.getElementById("dob").value.trim()
+    );
+
+    let result = document.getElementById("result");
+
+
+    result.classList.remove("error");
+
+
+    // CHECK VALID DATES
+
+    if (!today || !dob) {
+
+        result.innerHTML =
+            "Please enter valid dates!";
+
+        result.classList.add("error");
+
+        return;
+
+    }
+
+
+    // CHECK FUTURE DOB
+
+    if (dateNumber(dob) > dateNumber(today)) {
+
+        result.innerHTML =
+            "Date of Birth cannot be in the future!";
+
+        result.classList.add("error");
+
+        return;
+
+    }
+
+
+    // INITIAL AGE CALCULATION
+
+    let years = today.year - dob.year;
+
+    let months = today.month - dob.month;
+
+    let days = today.day - dob.day;
+
+
+    // ADJUST NEGATIVE DAYS
+
+    if (days < 0) {
+
+        months--;
+
+        let previousMonth = today.month - 1;
+
+        let previousYear = today.year;
+
+
+        if (previousMonth === 0) {
+
+            previousMonth = 12;
+
+            previousYear--;
+
+        }
+
+
+        days += getDaysInMonth(
+            previousMonth,
+            previousYear
+        );
+
+    }
+
+
+    // ADJUST NEGATIVE MONTHS
+
+    if (months < 0) {
+
+        years--;
+
+        months += 12;
+
+    }
+
+
+    // DISPLAY FINAL RESULT
+
+    result.innerHTML =
+
+        "Your Age Is:<br><br>" +
+
+        years + " Years<br>" +
+
+        months + " Months<br>" +
+
+        days + " Days";
+
+}
+
+</script>
+
+</body>
+
+</html
